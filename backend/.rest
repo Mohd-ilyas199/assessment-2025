@@ -1,0 +1,304 @@
+
+
+@baseUrl = http://localhost:3000
+@adminToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQG1pLmNvbSIsInN1YiI6MTUsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1Mzk4NzU0NiwiZXhwIjoxNzU0MDczOTQ2fQ.XTDLwV4O8cw4YtQzE-4FKytperHmZW_h5XgsJfx9KC4
+@vendorToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhaXphbkBtaS5jb20iLCJzdWIiOjE0LCJyb2xlIjoiVkVORE9SIiwiaWF0IjoxNzUzOTg3NDY2LCJleHAiOjE3NTQwNzM4NjZ9.RAdr0WAcsbulXO7LjEEc5yE81xMDgtMwYjO9YaLRb5A
+@userToken = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImlseWFzQG1pLmNvbSIsInN1YiI6MTMsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzUzOTg3NTE4LCJleHAiOjE3NTQwNzM5MTh9.Dxxa8XDMQMMWlQFu_HJ_0ycGVDkk0PqMEA54gM_YQIc
+
+@eventId = 5
+@bookingId = 1
+@userId = 1
+@vendorId = 2
+
+###############################################################################
+# AUTHENTICATION ENDPOINTS
+###############################################################################
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "ilyas@mi.com",
+  "password": "123456",
+  "name": "ilyas",
+  "role": "USER"
+}
+
+### Register a new vendor
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "faizan@mi.com",
+  "password": "123456",
+ "name":"faizan",
+  "role": "VENDOR"
+}
+
+### Register admin user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@mi.com",
+  "password": "123456",
+ "name":"admin",
+  "role": "ADMIN"
+}
+
+### Login as user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ilyas@mi.com",
+  "password": "123456"
+}
+
+### Login as vendor
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "faizan@mi.com",
+  "password": "123456"
+}
+
+### Login as admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@mi.com",
+  "password": "123456"
+}
+
+###############################################################################
+# VENDORS ENDPOINTS
+###############################################################################
+
+
+### Create vendor profile (Authenticated user)
+POST {{baseUrl}}/vendors
+Authorization: {{vendorToken}}
+Content-Type: application/json
+
+{
+  "vendorName": "EventMasters LLC",
+  "description": "Professional event management company specializing in corporate events, weddings, and concerts. We provide end-to-end event planning services with over 10 years of experience.",
+  "website": "https://eventmasters.com",
+  "phone": "+1-555-0123"
+}
+
+### Create another vendor profile
+POST {{baseUrl}}/vendors
+Authorization: {{userToken}}
+Content-Type: application/json
+
+{
+  "vendorName": "TechConf Solutions",
+  "description": "Technology conference organizers focused on bringing together industry leaders and innovators. We specialize in tech conferences, workshops, and networking events.",
+  "website": "https://techconfsolutions.com",
+  "phone": "+1-555-0456"
+}
+
+
+### Update vendor profile (Owner or Admin)
+PATCH {{baseUrl}}/vendors/{{vendorId}}
+Authorization: {{vendorToken}}
+Content-Type: application/json
+
+{
+  "vendorName": "WWE Premium LLC",
+  "description": "Updated: Premium event management company specializing in luxury corporate events, high-end weddings, and exclusive concerts.",
+  "website": "https://WWE-premium.com",
+  "phone": "+1-555-0199"
+}
+
+
+
+### Approve vendor (Admin only)
+PATCH {{baseUrl}}/vendors/{{vendorId}}/approve
+Authorization: {{adminToken}}
+
+### Reject vendor (Admin only)
+PATCH {{baseUrl}}/vendors/{{vendorId}}/reject
+Authorization: {{adminToken}}
+
+### Admin update vendor (including approval status)
+PATCH {{baseUrl}}/vendors/{{vendorId}}
+Authorization: {{adminToken}}
+Content-Type: application/json
+
+{
+  "vendorName": "Approved EventMasters LLC",
+  "isApproved": true,
+  "description": "Admin approved vendor profile"
+}
+
+### Delete vendor profile (Owner or Admin)
+DELETE {{baseUrl}}/vendors/{{vendorId}}
+Authorization: {{vendorToken}}
+
+###############################################################################
+# EVENTS ENDPOINTS
+###############################################################################
+
+### Get all events (public - no auth required)
+GET {{baseUrl}}/events
+
+
+
+### Get specific event by ID
+GET {{baseUrl}}/events/{{eventId}}
+
+### Create new event (Vendor/Admin only)
+POST {{baseUrl}}/events
+Authorization: {{vendorToken}}
+Content-Type: application/json
+
+{
+  "title": "habitat comedy show",
+  "description": "An amazing outdoor music festival featuring top artists",
+  "date": "2025-08-19T18:00:00Z",
+  "location": "Central Park, New York",
+  "ticketPrice": 15.00,
+  "availableTickets": 100,
+  "category": "concert", 
+  "imageUrl": "https://example.com/summerfest.jpg"
+}
+
+
+### Create another event
+POST {{baseUrl}}/events
+Authorization: {{vendorToken}}
+Content-Type: application/json
+
+{
+  "title": "Tech Conference 2024",
+  "description": "Latest trends in technology and innovation",
+  "startDate": "2024-09-20T09:00:00Z",
+  "endDate": "2024-09-20T17:00:00Z",
+  "location": "Convention Center, San Francisco",
+  "price": 150.00,
+  "vendorId":"4",
+  "maxAttendees": 200,
+  "category": "Technology",
+  "isPublic": true,
+  "isFeatured": true
+}
+
+### Get my events (Vendor/Admin only)
+GET {{baseUrl}}/events/my-events
+Authorization: {{vendorToken}}
+
+### Update event (Owner or Admin)
+PATCH {{baseUrl}}/events/6
+Authorization: {{vendorToken}}
+Content-Type: application/json
+
+{
+   "title": "habitat comedy show 1",
+  "description": "An amazing outdoor music festival featuring top artists",
+  "date": "2025-08-19T18:00:00Z",
+  "location": "Central Park, New York",
+  "ticketPrice": 15.00,
+  "availableTickets": 100,
+  "category": "concert", 
+  "imageUrl": "https://example.com/summerfest.jpg"
+}
+
+### Approve event (Admin only)
+PATCH {{baseUrl}}/events/{{eventId}}/approve
+Authorization: {{adminToken}}
+
+### Reject event (Admin only)
+PATCH {{baseUrl}}/events/{{eventId}}/reject
+Authorization: {{adminToken}}
+
+### Cancel event (Owner or Admin)
+PATCH {{baseUrl}}/events/4/cancel
+Authorization: {{vendorToken}}
+
+### Delete event (Owner or Admin)
+DELETE {{baseUrl}}/events/{{eventId}}
+Authorization: {{vendorToken}}
+
+###############################################################################
+# BOOKINGS ENDPOINTS
+###############################################################################
+
+### Create new booking (Authenticated users)
+POST {{baseUrl}}/bookings
+Authorization: {{userToken}}
+Content-Type: application/json
+
+{
+  "eventId": 4,
+  "ticketQuantity": 2,
+  "notes": "Special requirements: wheelchair access needed"
+}
+
+### Create another booking
+POST {{baseUrl}}/bookings
+Authorization: {{userToken}}
+Content-Type: application/json
+
+{
+  "eventId": 1,
+  "attendees": 1,
+  "specialRequests": "Wheelchair accessible seating"
+}
+
+### Get all bookings (Admin only)
+GET {{baseUrl}}/bookings
+Authorization: {{adminToken}}
+
+### Get my bookings (Authenticated user)
+GET {{baseUrl}}/bookings/my-bookings
+Authorization: {{userToken}}
+
+### Get booking stats for current user
+GET {{baseUrl}}/bookings/stats
+Authorization: {{userToken}}
+
+### Get booking stats for specific user (Admin only)
+GET {{baseUrl}}/bookings/stats?userId={{userId}}
+Authorization: {{adminToken}}
+
+### Get bookings for specific event
+GET {{baseUrl}}/bookings/event/{{eventId}}
+Authorization: {{userToken}}
+
+### Get specific booking by ID
+GET {{baseUrl}}/bookings/{{bookingId}}
+Authorization: {{userToken}}
+
+### Update booking
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: {{userToken}}
+Content-Type: application/json
+
+{
+  "attendees": 3,
+  "specialRequests": "Updated: Vegetarian meal preference for 3 people"
+}
+
+### Cancel booking (User or Admin)
+PATCH {{baseUrl}}/bookings/{{bookingId}}/cancel
+Authorization: {{userToken}}
+
+### Confirm booking (Admin only)
+PATCH {{baseUrl}}/bookings/{{bookingId}}/confirm
+Authorization: {{adminToken}}
+
+### Complete booking (Admin only)
+PATCH {{baseUrl}}/bookings/{{bookingId}}/complete
+Authorization: {{adminToken}}
+
+### Delete booking (Admin only)
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+Authorization: {{adminToken}}
+
+
